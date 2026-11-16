@@ -1,0 +1,35 @@
+﻿<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DWLQVR_FelevesFeladat.CameraPage"
+             xmlns:local="clr-namespace:DWLQVR_FelevesFeladat"
+             Title="Uj Foto">
+
+    <!-- Összekötjük a felületet a CameraViewModel-lel -->
+    <ContentPage.BindingContext>
+        <local:CameraViewModel />
+    </ContentPage.BindingContext>
+
+    <!-- ScrollView, hogy kisebb képernyőn is lehessen görgetni -->
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+
+            <!-- Iránytű adatai -->
+            <Label Text="Aktualis Irany:" FontSize="22" HorizontalOptions="Center" />
+            <Label Text="{Binding DirectionText}" FontSize="32" FontAttributes="Bold" HorizontalOptions="Center" TextColor="DarkBlue" />
+            <Label Text="{Binding Heading, StringFormat='{0:F1}°'}" FontSize="18" HorizontalOptions="Center" />
+
+            <!-- Kamera gomb -->
+            <Button Text="Kamera Inditasa" Command="{Binding TakePhotoCommand}" />
+
+            <!-- Elkészített fotó előnézete -->
+            <Image Source="{Binding ImagePath}" HeightRequest="250" BackgroundColor="LightGray" Aspect="AspectFit" />
+
+            <!-- Szöveges megjegyzés mező -->
+            <Entry Placeholder="Irj egy megjegyzest a fotohoz..." Text="{Binding UserDescription}" />
+
+            <!-- Mentés gomb -->
+            <Button Text="Mentes az adatbazisba" Command="{Binding SaveEntryCommand}" BackgroundColor="Green" TextColor="White" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

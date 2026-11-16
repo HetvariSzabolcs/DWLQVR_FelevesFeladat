@@ -1,0 +1,16 @@
+﻿using SQLite;
+using System;
+
+namespace DWLQVR_FelevesFeladat
+{
+    public class PhotoEntry
+    {
+        [PrimaryKey, AutoIncrement]
+        public int Id { get; set; }
+        public string FilePath { get; set; }
+        public double HeadingDegrees { get; set; }
+        public string CompassDirection { get; set; }
+        public string Description { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+}
