@@ -34,7 +34,12 @@ namespace DWLQVR_FelevesFeladat
         public async Task PhotoTappedAsync(PhotoEntry selectedPhoto)
         {
             if (selectedPhoto == null) return;
-            // Később ide jön az EditPage hívás
+
+            // Példányosítjuk az új oldalt és átadjuk neki a fotót
+            var editPage = new EditPage(selectedPhoto);
+
+            // Rátesszük a navigációs veremre
+            await Shell.Current.Navigation.PushAsync(editPage);
         }
     }
 }

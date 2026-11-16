@@ -1,38 +1,47 @@
-﻿<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="DWLQVR_FelevesFeladat.CameraPage"
              xmlns:local="clr-namespace:DWLQVR_FelevesFeladat"
-             Title="Fényképezés">
+             Title="Kamera"
+             Shell.NavBarIsVisible="False">
+    <!-- Ez eltünteti a felső navigációs sávot, így tehetünk oda saját ikont -->
 
     <ContentPage.BindingContext>
         <local:CameraViewModel />
     </ContentPage.BindingContext>
 
+    <!-- Fő elrendezés -->
     <Grid RowDefinitions="Auto, *, Auto" Padding="20">
 
-        <!-- Jobb felső sarok: Iránytű -->
-        <VerticalStackLayout Grid.Row="0" HorizontalOptions="End">
-            <Label Text="{Binding DirectionText}" FontAttributes="Bold" FontSize="24" HorizontalOptions="End" TextColor="DarkRed" />
-            <Label Text="{Binding Heading, StringFormat='{0:F1}°'}" FontSize="14" TextColor="Gray" HorizontalOptions="End" />
-        </VerticalStackLayout>
+        <!-- Felső sáv: Vissza gomb (Balra) és Iránytű (Jobbra) -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto, *">
+            <!-- Vissza gomb a Galériába -->
+            <Button Grid.Column="0" Text="⬅ Vissza" Command="{Binding GoToGalleryCommand}" BackgroundColor="Transparent" TextColor="Black" FontAttributes="Bold" />
 
-        <!-- Középen: Fénykép készítés és előnézet -->
+            <!-- Iránytű -->
+            <VerticalStackLayout Grid.Column="1" HorizontalOptions="End" VerticalOptions="Center">
+                <Label Text="{Binding DirectionText}" FontAttributes="Bold" FontSize="20" HorizontalOptions="End" TextColor="DarkRed" />
+                <Label Text="{Binding Heading, StringFormat='{0:F1}°'}" FontSize="12" TextColor="Gray" HorizontalOptions="End" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- Középen: Kamera gomb és a Kép előnézete -->
         <VerticalStackLayout Grid.Row="1" VerticalOptions="Center" Spacing="20">
-            <Button Text="📷 Fenykep Keszitese" Command="{Binding TakePhotoCommand}" HeightRequest="50" CornerRadius="10" />
+            <Button Text="📷 Fenykep Keszitese" Command="{Binding TakePhotoCommand}" HeightRequest="50" CornerRadius="10" BackgroundColor="#2B0B98" TextColor="White" />
 
-            <Frame HeightRequest="250" Padding="0" CornerRadius="10" IsClippedToBounds="True" BackgroundColor="LightGray">
+            <!-- Ha van kép, ez itt megjelenik -->
+            <Frame HeightRequest="300" Padding="0" CornerRadius="10" IsClippedToBounds="True" BackgroundColor="LightGray" HasShadow="True">
                 <Image Source="{Binding ImagePath}" Aspect="AspectFill" />
             </Frame>
         </VerticalStackLayout>
 
-        <!-- Alul: Fájlnév megadása és Mentés -->
+        <!-- Alul: Fájlnév és Mentés -->
         <VerticalStackLayout Grid.Row="2" Spacing="10">
-            <Label Text="Foto elnevezese:" FontAttributes="Bold" />
-            <Entry Placeholder="Pl: Hegycsucs, Sátorhely..." Text="{Binding UserFileName}" />
+            <Label Text="Add meg a foto nevet:" FontAttributes="Bold" />
+            <Entry Placeholder="Ide ird a nevet..." Text="{Binding UserFileName}" />
 
-            <Button Text="Mentes" Command="{Binding SaveEntryCommand}" BackgroundColor="Green" TextColor="White" HeightRequest="50" CornerRadius="10" />
+            <Button Text="💾 Mentes" Command="{Binding SaveEntryCommand}" BackgroundColor="Green" TextColor="White" HeightRequest="50" CornerRadius="10" FontAttributes="Bold"/>
         </VerticalStackLayout>
 
     </Grid>
-
 </ContentPage>

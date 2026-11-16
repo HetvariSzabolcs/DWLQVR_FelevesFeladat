@@ -1,0 +1,33 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DWLQVR_FelevesFeladat.EditPage"
+             Title="Kep Szerkesztese">
+
+    <!-- Nem kell külön ViewModel, egyből átadjuk a fotó adatait az oldalnak -->
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <!-- Megjelenítjük nagyban a képet -->
+            <Image x:Name="LargeImage" HeightRequest="400" Aspect="AspectFit" BackgroundColor="Black" />
+
+            <!-- Név szerkesztése -->
+            <Label Text="Foto Neve:" FontAttributes="Bold" FontSize="16" />
+            <Entry x:Name="NameEntry" Placeholder="Új név..." FontSize="18" />
+
+            <!-- Egyéb adatok (csak olvasható) -->
+            <HorizontalStackLayout Spacing="10">
+                <Label Text="Irany:" FontAttributes="Bold" />
+                <Label x:Name="DirectionLabel" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Spacing="10">
+                <Label Text="Datum:" FontAttributes="Bold" />
+                <Label x:Name="DateLabel" />
+            </HorizontalStackLayout>
+
+            <!-- Mentés gomb -->
+            <Button Text="Uj Nev Mentese" Clicked="OnSaveClicked" BackgroundColor="Green" TextColor="White" CornerRadius="10" HeightRequest="50"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
