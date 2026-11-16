@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="DWLQVR_FelevesFeladat.MainPage"
              xmlns:local="clr-namespace:DWLQVR_FelevesFeladat"
-             Title="Mentett Fotok">
+             Title="Galeria">
 
     <ContentPage.BindingContext>
         <local:MainViewModel />
@@ -13,38 +13,52 @@
         <CollectionView Grid.Row="0" ItemsSource="{Binding SavedPhotos}">
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Border Margin="0,0,0,10" Padding="10" StrokeShape="RoundRectangle 10">
+                    <!-- A Frame-et használjuk, hogy egy kattintható kártyát kapjunk -->
+                    <Frame Margin="0,0,0,10" Padding="10" CornerRadius="10" HasShadow="True">
+                        <!-- Kattintás felismerése -->
+                        <Frame.GestureRecognizers>
+                            <TapGestureRecognizer 
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type local:MainViewModel}}, Path=PhotoTappedCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Frame.GestureRecognizers>
+
                         <Grid ColumnDefinitions="100, *" ColumnSpacing="15">
+
+                            <!-- A kép kicsiben -->
                             <Image Grid.Column="0" 
                                    Source="{Binding FilePath}" 
                                    HeightRequest="100" 
                                    WidthRequest="100" 
-                                   Aspect="AspectFill" />
+                                   Aspect="AspectFill"
+                                   BackgroundColor="LightGray"/>
+
+                            <!-- Adatok: Név, Dátum, Égtáj -->
                             <VerticalStackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center">
-                                <Label Text="{Binding CompassDirection}" FontAttributes="Bold" FontSize="18" />
-                                <Label Text="{Binding HeadingDegrees, StringFormat='{0:F1}°'}" FontSize="14" TextColor="Gray" />
-                                <Label Text="{Binding Description}" FontSize="14" LineBreakMode="TailTruncation" MaxLines="2" />
+                                <Label Text="{Binding UserFileName}" FontAttributes="Bold" FontSize="18" TextColor="DarkBlue" />
+                                <Label Text="{Binding CreatedAt, StringFormat='{0:yyyy.MM.dd HH:mm}'}" FontSize="14" TextColor="Gray" />
+
+                                <HorizontalStackLayout Spacing="5">
+                                    <Label Text="Irány:" FontSize="14" FontAttributes="Bold"/>
+                                    <Label Text="{Binding CompassDirection}" FontSize="14" />
+                                </HorizontalStackLayout>
                             </VerticalStackLayout>
+
                         </Grid>
-                    </Border>
+                    </Frame>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
-
-            <CollectionView.EmptyView>
-                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="10">
-                    <Label Text="Még nincsenek mentett fotók." FontSize="18" TextColor="Gray" HorizontalOptions="Center" />
-                </VerticalStackLayout>
-            </CollectionView.EmptyView>
         </CollectionView>
 
+        <!-- Alsó lebegő gomb a kamera indításához -->
         <Button Grid.Row="1" 
-                Text="Új Fotó Készítése" 
+                Text="📷 Uj Foto" 
                 Command="{Binding GoToCameraCommand}" 
-                BackgroundColor="#2B0B98" 
+                BackgroundColor="Green" 
                 TextColor="White" 
                 FontAttributes="Bold"
-                CornerRadius="8"
+                CornerRadius="25"
                 HeightRequest="50"
                 Margin="0,10,0,0"/>
     </Grid>
+
 </ContentPage>

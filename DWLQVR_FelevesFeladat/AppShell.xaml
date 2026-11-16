@@ -7,7 +7,7 @@
     Title="DWLQVR_FelevesFeladat">
 
     <ShellContent
-        Title="Home"
+        Title="Galeria"
         ContentTemplate="{DataTemplate local:MainPage}"
         Route="MainPage" />
 

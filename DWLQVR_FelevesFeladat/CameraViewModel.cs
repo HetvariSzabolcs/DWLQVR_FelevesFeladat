@@ -76,10 +76,21 @@ namespace DWLQVR_FelevesFeladat
                 CreatedAt = DateTime.Now
             };
 
-            // TODO: Itt fogod meghívni a Database osztályod Insert metódusát
-            // await App.Database.SavePhotoEntryAsync(newEntry);
+            // Adatbázis mentés...
 
-            await Shell.Current.GoToAsync("..");
+            // Űrlap törlése a mentés után
+            ImagePath = null;
+            UserDescription = string.Empty;
+
+            // Mentés után egyből átvisszük a felhasználót a galériába
+            await Shell.Current.GoToAsync(nameof(MainPage));
+        }
+
+        [RelayCommand]
+        public async Task GoToGalleryAsync()
+        {
+            // Átnavigálunk a galéria oldalra
+            await Shell.Current.GoToAsync(nameof(MainPage));
         }
     }
 }

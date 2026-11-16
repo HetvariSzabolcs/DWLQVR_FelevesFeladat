@@ -2,34 +2,37 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="DWLQVR_FelevesFeladat.CameraPage"
              xmlns:local="clr-namespace:DWLQVR_FelevesFeladat"
-             Title="Uj Foto">
+             Title="Fényképezés">
 
-    <!-- Összekötjük a felületet a CameraViewModel-lel -->
     <ContentPage.BindingContext>
         <local:CameraViewModel />
     </ContentPage.BindingContext>
 
-    <!-- ScrollView, hogy kisebb képernyőn is lehessen görgetni -->
-    <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="15">
+    <Grid RowDefinitions="Auto, *, Auto" Padding="20">
 
-            <!-- Iránytű adatai -->
-            <Label Text="Aktualis Irany:" FontSize="22" HorizontalOptions="Center" />
-            <Label Text="{Binding DirectionText}" FontSize="32" FontAttributes="Bold" HorizontalOptions="Center" TextColor="DarkBlue" />
-            <Label Text="{Binding Heading, StringFormat='{0:F1}°'}" FontSize="18" HorizontalOptions="Center" />
-
-            <!-- Kamera gomb -->
-            <Button Text="Kamera Inditasa" Command="{Binding TakePhotoCommand}" />
-
-            <!-- Elkészített fotó előnézete -->
-            <Image Source="{Binding ImagePath}" HeightRequest="250" BackgroundColor="LightGray" Aspect="AspectFit" />
-
-            <!-- Szöveges megjegyzés mező -->
-            <Entry Placeholder="Irj egy megjegyzest a fotohoz..." Text="{Binding UserDescription}" />
-
-            <!-- Mentés gomb -->
-            <Button Text="Mentes az adatbazisba" Command="{Binding SaveEntryCommand}" BackgroundColor="Green" TextColor="White" />
-
+        <!-- Jobb felső sarok: Iránytű -->
+        <VerticalStackLayout Grid.Row="0" HorizontalOptions="End">
+            <Label Text="{Binding DirectionText}" FontAttributes="Bold" FontSize="24" HorizontalOptions="End" TextColor="DarkRed" />
+            <Label Text="{Binding Heading, StringFormat='{0:F1}°'}" FontSize="14" TextColor="Gray" HorizontalOptions="End" />
         </VerticalStackLayout>
-    </ScrollView>
+
+        <!-- Középen: Fénykép készítés és előnézet -->
+        <VerticalStackLayout Grid.Row="1" VerticalOptions="Center" Spacing="20">
+            <Button Text="📷 Fenykep Keszitese" Command="{Binding TakePhotoCommand}" HeightRequest="50" CornerRadius="10" />
+
+            <Frame HeightRequest="250" Padding="0" CornerRadius="10" IsClippedToBounds="True" BackgroundColor="LightGray">
+                <Image Source="{Binding ImagePath}" Aspect="AspectFill" />
+            </Frame>
+        </VerticalStackLayout>
+
+        <!-- Alul: Fájlnév megadása és Mentés -->
+        <VerticalStackLayout Grid.Row="2" Spacing="10">
+            <Label Text="Foto elnevezese:" FontAttributes="Bold" />
+            <Entry Placeholder="Pl: Hegycsucs, Sátorhely..." Text="{Binding UserFileName}" />
+
+            <Button Text="Mentes" Command="{Binding SaveEntryCommand}" BackgroundColor="Green" TextColor="White" HeightRequest="50" CornerRadius="10" />
+        </VerticalStackLayout>
+
+    </Grid>
+
 </ContentPage>
