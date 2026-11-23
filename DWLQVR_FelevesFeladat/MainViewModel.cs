@@ -1,9 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
-using System;
-using System.Threading.Tasks;
-using Microsoft.Maui.Controls;
 
 namespace DWLQVR_FelevesFeladat
 {
@@ -12,16 +9,13 @@ namespace DWLQVR_FelevesFeladat
         [ObservableProperty]
         private ObservableCollection<PhotoEntry> savedPhotos = new();
 
-        public MainViewModel()
+        [RelayCommand]
+        public async Task LoadPhotosAsync()
         {
-            // Teszt adat, hogy lásd, hogyan néz ki a kártya
-            savedPhotos.Add(new PhotoEntry
-            {
-                UserFileName = "Elso_Kiserlet",
-                CompassDirection = "Észak (N)",
-                HeadingDegrees = 12.5,
-                CreatedAt = DateTime.Now
-            });
+            var items = await DatabaseService.Instance.GetPhotosAsync();
+            SavedPhotos.Clear();
+            foreach (var item in items)
+                SavedPhotos.Add(item);
         }
 
         [RelayCommand]
@@ -31,15 +25,14 @@ namespace DWLQVR_FelevesFeladat
         }
 
         [RelayCommand]
-        public async Task PhotoTappedAsync(PhotoEntry selectedPhoto)
+        public async Task OpenPhotoAsync(PhotoEntry? selectedPhoto)
         {
             if (selectedPhoto == null) return;
 
-            // Példányosítjuk az új oldalt és átadjuk neki a fotót
-            var editPage = new EditPage(selectedPhoto);
-
-            // Rátesszük a navigációs veremre
-            await Shell.Current.Navigation.PushAsync(editPage);
+            await Shell.Current.GoToAsync(nameof(EditPage), new Dictionary<string, object>
+            {
+                ["Photo"] = selectedPhoto
+            });
         }
     }
 }

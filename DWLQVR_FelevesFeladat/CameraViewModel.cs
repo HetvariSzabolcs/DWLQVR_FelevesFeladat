@@ -1,11 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Maui.Devices.Sensors;
-using System.IO;
-using System.Threading.Tasks;
-using System;
-using Microsoft.Maui.Storage;
-using Microsoft.Maui.Controls;
 
 namespace DWLQVR_FelevesFeladat
 {
@@ -15,82 +9,120 @@ namespace DWLQVR_FelevesFeladat
         private double heading;
 
         [ObservableProperty]
-        private string directionText = "Ismeretlen";
+        private double needleRotation;
 
         [ObservableProperty]
-        private string imagePath;
+        private string directionText = "Nincs szenzor";
 
         [ObservableProperty]
-        private string userDescription;
+        private string? imagePath;
 
-        public CameraViewModel()
+        [ObservableProperty]
+        private string? userFileName;
+
+        [ObservableProperty]
+        private string? userDescription;
+
+        public void StartCompass()
         {
-            if (Compass.Default.IsSupported)
+            try
             {
-                Compass.Default.ReadingChanged += Compass_ReadingChanged;
-                Compass.Default.Start(SensorSpeed.UI);
+                if (Compass.Default.IsSupported && !Compass.Default.IsMonitoring)
+                {
+                    Compass.Default.ReadingChanged += Compass_ReadingChanged;
+                    Compass.Default.Start(SensorSpeed.UI);
+                }
             }
+            catch { DirectionText = "Szenzor hiba"; }
         }
 
-        private void Compass_ReadingChanged(object sender, CompassChangedEventArgs e)
+        public void StopCompass()
         {
-            Heading = e.Reading.HeadingMagneticNorth;
-            DirectionText = GetDirection(Heading);
+            try
+            {
+                if (Compass.Default.IsSupported && Compass.Default.IsMonitoring)
+                {
+                    Compass.Default.ReadingChanged -= Compass_ReadingChanged;
+                    Compass.Default.Stop();
+                }
+            }
+            catch { }
         }
 
-        private string GetDirection(double heading)
+        private void Compass_ReadingChanged(object? sender, CompassChangedEventArgs e)
         {
-            if (heading >= 315 || heading < 45) return "Észak (N)";
-            if (heading >= 45 && heading < 135) return "Kelet (E)";
-            if (heading >= 135 && heading < 225) return "Dél (S)";
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                Heading = e.Reading.HeadingMagneticNorth;
+                NeedleRotation = -Heading;
+                DirectionText = GetDirection(Heading);
+            });
+        }
+
+        private string GetDirection(double deg)
+        {
+            if (deg >= 315 || deg < 45) return "Eszak (N)";
+            if (deg >= 45 && deg < 135) return "Kelet (E)";
+            if (deg >= 135 && deg < 225) return "Del (S)";
             return "Nyugat (W)";
         }
 
         [RelayCommand]
         public async Task TakePhotoAsync()
         {
-            if (MediaPicker.Default.IsCaptureSupported)
+            try
             {
-                FileResult photo = await MediaPicker.Default.CapturePhotoAsync();
-                if (photo != null)
+                if (!MediaPicker.Default.IsCaptureSupported)
                 {
-                    string localFilePath = Path.Combine(FileSystem.CacheDirectory, photo.FileName);
-                    using Stream sourceStream = await photo.OpenReadAsync();
-                    using FileStream localFileStream = File.OpenWrite(localFilePath);
-                    await sourceStream.CopyToAsync(localFileStream);
-
-                    ImagePath = localFilePath;
+                    await Shell.Current.DisplayAlert("Hiba", "A kamera nem tamogatott ezen az eszkozon.", "OK");
+                    return;
                 }
+
+                var photo = await MediaPicker.Default.CapturePhotoAsync();
+                if (photo == null) return;
+
+                string fileName = $"{Guid.NewGuid()}.jpg";
+                string localPath = Path.Combine(FileSystem.AppDataDirectory, fileName);
+
+                using Stream source = await photo.OpenReadAsync();
+                using FileStream dest = File.OpenWrite(localPath);
+                await source.CopyToAsync(dest);
+
+                ImagePath = localPath;
+            }
+            catch (Exception ex)
+            {
+                await Shell.Current.DisplayAlert("Kamera hiba", ex.Message, "OK");
             }
         }
 
         [RelayCommand]
         public async Task SaveEntryAsync()
         {
-            var newEntry = new PhotoEntry
+            if (string.IsNullOrWhiteSpace(ImagePath))
+            {
+                await Shell.Current.DisplayAlert("Hiba", "Eloszor keszits egy fotot!", "OK");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(UserFileName))
+            {
+                await Shell.Current.DisplayAlert("Hiba", "Adj nevet a fotonak!", "OK");
+                return;
+            }
+
+            var entry = new PhotoEntry
             {
                 FilePath = ImagePath,
-                HeadingDegrees = Heading,
+                UserFileName = UserFileName.Trim(),
+                Description = UserDescription?.Trim() ?? "",
                 CompassDirection = DirectionText,
-                Description = UserDescription,
+                HeadingDegrees = Heading,
                 CreatedAt = DateTime.Now
             };
 
-            // Adatbázis mentés...
-
-            // Űrlap törlése a mentés után
-            ImagePath = null;
-            UserDescription = string.Empty;
-
-            // Mentés után egyből átvisszük a felhasználót a galériába
-            await Shell.Current.GoToAsync(nameof(MainPage));
-        }
-
-        [RelayCommand]
-        public async Task GoToGalleryAsync()
-        {
-            // Átnavigálunk a galéria oldalra
-            await Shell.Current.GoToAsync(nameof(MainPage));
+            await DatabaseService.Instance.SavePhotoAsync(entry);
+            await Shell.Current.GoToAsync("..");
         }
     }
 }

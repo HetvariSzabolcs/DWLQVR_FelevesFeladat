@@ -6,6 +6,7 @@
         {
             InitializeComponent();
             Routing.RegisterRoute(nameof(CameraPage), typeof(CameraPage));
+            Routing.RegisterRoute(nameof(EditPage), typeof(EditPage));
         }
     }
 }

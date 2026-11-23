@@ -1,32 +1,34 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:DWLQVR_FelevesFeladat"
              x:Class="DWLQVR_FelevesFeladat.EditPage"
-             Title="Kep Szerkesztese">
+             Title="Foto reszletei">
 
-    <!-- Nem kell külön ViewModel, egyből átadjuk a fotó adatait az oldalnak -->
+    <ContentPage.BindingContext>
+        <local:EditViewModel />
+    </ContentPage.BindingContext>
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="20">
+        <VerticalStackLayout Padding="20" Spacing="15">
 
-            <!-- Megjelenítjük nagyban a képet -->
-            <Image x:Name="LargeImage" HeightRequest="400" Aspect="AspectFit" BackgroundColor="Black" />
+            <!-- Kép nagyban -->
+            <Border StrokeShape="RoundRectangle 12" BackgroundColor="Black" HeightRequest="360" StrokeThickness="0">
+                <Image Source="{Binding Photo.FilePath}" Aspect="AspectFit" />
+            </Border>
 
-            <!-- Név szerkesztése -->
-            <Label Text="Foto Neve:" FontAttributes="Bold" FontSize="16" />
-            <Entry x:Name="NameEntry" Placeholder="Új név..." FontSize="18" />
+            <!-- Metaadatok -->
+            <Label Text="{Binding Photo.CompassDirection, StringFormat='Irany: {0}'}" FontSize="14" TextColor="Gray" />
+            <Label Text="{Binding Photo.CreatedAt, StringFormat='Datum: {0:yyyy.MM.dd HH:mm}'}" FontSize="14" TextColor="Gray" />
 
-            <!-- Egyéb adatok (csak olvasható) -->
-            <HorizontalStackLayout Spacing="10">
-                <Label Text="Irany:" FontAttributes="Bold" />
-                <Label x:Name="DirectionLabel" />
-            </HorizontalStackLayout>
-            <HorizontalStackLayout Spacing="10">
-                <Label Text="Datum:" FontAttributes="Bold" />
-                <Label x:Name="DateLabel" />
-            </HorizontalStackLayout>
+            <!-- Szerkesztés -->
+            <Label Text="Nev:" FontAttributes="Bold" />
+            <Entry Text="{Binding EditName}" Placeholder="Foto neve" />
 
-            <!-- Mentés gomb -->
-            <Button Text="Uj Nev Mentese" Clicked="OnSaveClicked" BackgroundColor="Green" TextColor="White" CornerRadius="10" HeightRequest="50"/>
+            <Label Text="Leiras:" FontAttributes="Bold" />
+            <Editor Text="{Binding EditDescription}" Placeholder="Leiras..." HeightRequest="90" />
+
+            <Button Text="Modositasok mentese" Command="{Binding SaveChangesCommand}" BackgroundColor="Green" TextColor="White" FontAttributes="Bold" CornerRadius="10" HeightRequest="48" />
+            <Button Text="Foto torlese" Command="{Binding DeletePhotoCommand}" BackgroundColor="Crimson" TextColor="White" CornerRadius="10" HeightRequest="45" />
 
         </VerticalStackLayout>
     </ScrollView>
